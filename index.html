@@ -283,7 +283,7 @@ function startRestTimer(){
       bar.classList.add('rest-urgent');
     }
     syncHdrTimer();
-    if(rem<=0)cancelRestTimer();
+    if(rem<=0){if('vibrate' in navigator) navigator.vibrate(1000); cancelRestTimer();}
   },1000);
   _restTimer.id=id;
   bar.querySelector('#rt-dismiss').addEventListener('click',cancelRestTimer);
@@ -359,7 +359,7 @@ function lastSets(p, exId) {
 }
 function calcTotals(sets) {
   let reps=0,lb=0;
-  for (const s of Object.values(sets||{})) for (const x of (s||[])) { reps+=x.r||0; lb+=(x.r||0)*(x.w||0); }
+  for (const s of Object.values(sets||{})) for (const x of (s||[])) { if(!x) continue; reps+=x.r||0; lb+=(x.r||0)*(x.w||0); }
   return {reps,lb};
 }
 function calcCompletion(logSets,exercises){
@@ -832,7 +832,7 @@ function showExercise() {
       if (!lg) { lg={id:`${date}-${seance}`,date,seance,sets:{},totalReps:0,totalLb:0}; p.logs.push(lg); }
       if (!lg.sets) lg.sets={};
       if (already) {
-        if (lg.sets[ex.id]) { lg.sets[ex.id].splice(i,1); if (!lg.sets[ex.id].length) delete lg.sets[ex.id]; }
+        if (lg.sets[ex.id]) { lg.sets[ex.id][i]=null; if (lg.sets[ex.id].every(s=>!s)) delete lg.sets[ex.id]; }
         btn.classList.remove('done'); rIn.classList.remove('ck'); wIn.classList.remove('ck');
         $i(`sr-${i}`).style.opacity='1';
       } else {
